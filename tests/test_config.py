@@ -20,7 +20,7 @@ def test_settings_exposes_defaults(monkeypatch):
     monkeypatch.delenv("SESSION_TTL_SECONDS", raising=False)
     settings = get_settings()
     assert settings.jira_project_key == "AIGOV"
-    assert settings.openai_model == "gpt-4o-mini"
+    assert settings.openai_model == "gpt-6-luna"
     assert settings.api_rate_limit_per_minute == 60
     assert settings.session_ttl_seconds == 24 * 3600
     assert settings.parsed_audit_anchor_sinks() == ["jira"]

@@ -119,7 +119,25 @@ def test_openai_gpt5_uses_extra_body_not_max_tokens(monkeypatch):
     kwargs = completions.calls[0]
     assert "max_tokens" not in kwargs
     assert "max_completion_tokens" not in kwargs
+    assert "temperature" not in kwargs
     assert kwargs["extra_body"] == {"max_completion_tokens": 1200}
+    reset_client()
+
+
+def test_openai_gpt6_luna_omits_temperature(monkeypatch):
+    completions = _FakeCompletions(SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content="ok"))]))
+    _enable_llm(monkeypatch, completions, model="gpt-6-luna")
+    reply, used = answer_question("summarize", [], None, None)
+    assert used is True
+    assert reply == "ok"
+    kwargs = completions.calls[0]
+    assert kwargs["model"] == "gpt-6-luna"
+    assert "temperature" not in kwargs
+    assert "max_completion_tokens" not in kwargs
+    assert kwargs["extra_body"] == {
+        "max_completion_tokens": 1200,
+        "reasoning_effort": "none",
+    }
     reset_client()
 
 

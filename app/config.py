@@ -67,7 +67,7 @@ class Settings(BaseSettings):
     jira_webhook_skew_seconds: int = 300
 
     openai_api_key: str = ""
-    openai_model: str = "gpt-4o-mini"
+    openai_model: str = "gpt-6-luna"
 
     require_assessment_auth: bool = True
     api_access_token: str = ""

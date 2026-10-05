@@ -53,6 +53,28 @@ def model_name() -> str:
     return get_settings().openai_model
 
 
+def _chat_create_kwargs(model: str, messages: list) -> dict:
+    """Build a chat-completions payload the configured model will accept.
+
+    GPT-5 and GPT-6 reject the legacy max_tokens field. The OpenAI 1.x SDK still
+    serializes a typed max_completion_tokens argument as max_tokens, so the cap
+    goes through extra_body. GPT-6 also rejects temperature unless reasoning
+    effort is none. Luna and Sol accept reasoning_effort=none, which keeps a
+    short grounded reply inside the token cap. There is no Render control for
+    temperature; this function is the only place that decides it.
+    """
+    kwargs: dict = {"model": model, "messages": messages}
+    if model.startswith(("gpt-5", "gpt-6")):
+        extra: dict = {"max_completion_tokens": 1200}
+        if model.startswith(("gpt-6-luna", "gpt-6-sol")):
+            extra["reasoning_effort"] = "none"
+        kwargs["extra_body"] = extra
+        return kwargs
+    kwargs["temperature"] = 0.2
+    kwargs["max_completion_tokens"] = 1200
+    return kwargs
+
+
 def run_assessment(payload: VendorInput) -> Tuple[AssessmentResponse, bool]:
     """
     Produce AssessmentResponse from vendor intake.
@@ -111,18 +133,9 @@ def _llm_chat(
             ),
         }
     )
-    create_kwargs: dict = {
-        "model": model_name(),
-        "messages": messages,
-    }
-    if model_name().startswith("gpt-5"):
-        # GPT-5.6 rejects legacy max_tokens; the 3.0 SDK still serializes it if we
-        # pass max_completion_tokens as a typed kwarg. extra_body avoids that.
-        create_kwargs["extra_body"] = {"max_completion_tokens": 1200}
-    else:
-        create_kwargs["temperature"] = 0.2
-        create_kwargs["max_completion_tokens"] = 1200
-    completion = get_client().chat.completions.create(**create_kwargs)
+    completion = get_client().chat.completions.create(
+        **_chat_create_kwargs(model_name(), messages)
+    )
     choices = getattr(completion, "choices", None) or []
     if not choices:
         raise ValueError("LLM returned no choices")

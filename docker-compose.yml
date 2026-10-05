@@ -7,7 +7,7 @@ services:
       - "8000:8000"
     environment:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       JIRA_BASE_URL: ${JIRA_BASE_URL:-}
       JIRA_USER_EMAIL: ${JIRA_USER_EMAIL:-}
       JIRA_API_TOKEN: ${JIRA_API_TOKEN:-}
