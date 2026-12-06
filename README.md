@@ -202,7 +202,7 @@ What an evaluator can check:
 
 - `tests/` locks the engine, webhooks, redaction, and golden intakes. CI runs `pytest --cov=app --cov-fail-under=80`.
 - `.github/workflows/ci.yml` then exports an evidence pack and checks `evidence-pack.sha256`. The deploy job on `main` checks `engine_version` and builds the image. It does not push that image.
-- Human review is the GitHub pull request. This README does not claim a separate review board or a measured share of AI-written code.
+- The commits that added this section were pushed directly to `main`. GitHub does not associate them with a pull request, so they are not pull-request review evidence. Later changes should go through a pull request so the approval, the tests, and the review stay on the record. This README does not claim a separate review board or a measured share of AI-written code.
 
 ## Production notes
 
