@@ -151,7 +151,10 @@ def test_openai_timeout_falls_back(monkeypatch):
 
 
 def test_openai_api_error_falls_back(monkeypatch):
-    completions = _FakeCompletions(error=APIError("quota", request=None, body=None))
+    import httpx
+
+    request = httpx.Request("POST", "https://example.invalid/v1/chat/completions")
+    completions = _FakeCompletions(error=APIError("quota", request, body=None))
     _enable_llm(monkeypatch, completions)
     reply, used = answer_question("hello", [], None, None)
     assert used is False
