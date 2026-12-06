@@ -1,0 +1,12 @@
+---
+description: Guardrails for the Enterprise AI Risk console. Read AGENTS.md before editing.
+alwaysApply: true
+---
+
+# Project guardrails
+
+Read `AGENTS.md` before changing this repository. It is the source of architecture, commands, and limits. Do not duplicate it here.
+
+The rules engine decides score and triage. The chat model must not. Missing evidence must not reduce residual risk.
+
+Before accepting a change: inspect the existing code and tests, do not invent APIs, keep secrets out of the repo, add a regression test when fixing a defect, and run `pytest --cov=app --cov-report=term-missing --cov-fail-under=80` when `app/` or `rules/` change. Do not lower the coverage gate, skip tests, or describe this demo as multi-tenant production.

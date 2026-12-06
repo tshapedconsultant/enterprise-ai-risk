@@ -194,6 +194,16 @@ Repeat for `infosec` and `ai-governance-review`. Non-`@example.com` emails are r
 - Optional Word export — Markdown is canonical; do not hand-edit `.docx`: `python scripts/export_docx.py docs/USER_GUIDE.md --out-dir artifacts/docs`
 - [Contributing](CONTRIBUTING.md), [changelog](CHANGELOG.md), and [MIT license](LICENSE)
 
+## AI-assisted development
+
+Agents working in this repo are expected to follow `AGENTS.md` and `.cursor/rules/00-project-guardrails.mdc`. Those files state the constraint the code already enforces: `app/scoring.py` sets the score and the triage decision; `app/llm.py` only explains.
+
+What an evaluator can check:
+
+- `tests/` locks the engine, webhooks, redaction, and golden intakes. CI runs `pytest --cov=app --cov-fail-under=80`.
+- `.github/workflows/ci.yml` then exports an evidence pack and checks `evidence-pack.sha256`. The deploy job on `main` checks `engine_version` and builds the image. It does not push that image.
+- Human review is the GitHub pull request. This README does not claim a separate review board or a measured share of AI-written code.
+
 ## Production notes
 
 - Replace SQLite with PostgreSQL + tenant row-level security before multi-tenant production. The local hash chain is tamper-evident, not WORM. Jira/Rekor/S3 are the external attesters; Jira dry-run is not legally WORM, and a Jira admin can still edit tickets. Rekor is the stronger public log when enabled.
